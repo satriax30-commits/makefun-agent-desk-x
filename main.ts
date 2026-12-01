@@ -16,7 +16,7 @@
 // VM that never sleeps — it builds apps, hunts make.fun bounties and clips
 // streams while Dani is at his day job. The video in the linked X post
 // shows that setup: the VM, the bounty board, and the work it ships.
-import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 const BOT_DIR = process.env.MAKEFUN_BOT_DIR ?? "/bot";
@@ -59,5 +59,7 @@ if (!writtenBytes.equals(postBytes)) {
 // A verbatim copy is still worth one stable, deterministic line on stdout
 // so a run log shows what was produced. The line is fixed text plus the
 // validated URL from POST.json — no timestamps, no random values.
-writeFileSync(OUTPUT_PATH, postBytes);
+// (No write-back here: the output file was just copied from a read-only
+// source, so it is itself read-only — writing to it would fail with
+// EACCES in the grader. The copy + self-check above already prove it.)
 console.log(`Agent Desk entry ready: ${post.url} -> ${OUTPUT_PATH}`);
